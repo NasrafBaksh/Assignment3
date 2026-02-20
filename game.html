@@ -1,0 +1,212 @@
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Document</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(to top, #a8edea, #fed6e3);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: "Poppins", sans-serif;
+    }
+
+    .game {
+      width: 600px;
+      height: 250px;
+      background: #fff;
+      border: 3px solid #333;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #player {
+      width: 50px;
+      height: 50px;
+      background-image: url("https://cdn-icons-png.flaticon.com/512/2922/2922506.png");
+      /* Replace with your face */
+      background-size: cover;
+      position: absolute;
+      bottom: 0;
+      left: 50px;
+    }
+
+
+    #hurdle {
+      width: 40px;
+      height: 40px;
+      background-color: #ff5252;
+      position: absolute;
+      bottom: 0;
+      left: 600px;
+      animation: moveHurdle 2s linear infinite;
+    }
+
+    #hurdleTop {
+      width: 40px;
+      height: 40px;
+      background-color: #ff5252;
+      position: absolute;
+      top: 0;
+      left: 600px;
+      animation: moveHurdle 2s linear infinite;
+    }
+
+    #score {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      font-size: 20px;
+      font-weight: bold;
+      color: chartreuse;
+    }
+
+    #lives {
+      position: absolute;
+      top: 10px;
+      right: 100px;
+      font-size: 20px;
+      font-weight: bold;
+      color: chartreuse;
+    }
+
+    @keyframes moveHurdle {
+      0% {
+        left: 600px;
+      }
+
+      100% {
+        left: -40px;
+      }
+    }
+
+    .jump {
+      animation: jump 0.6s ease-out;
+    }
+
+    @keyframes jump {
+      0% {
+        bottom: 0;
+      }
+
+      50% {
+        bottom: 130px;
+      }
+
+      100% {
+        bottom: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="game">
+    <div id="player"></div>
+    <div id="hurdle"></div>
+    <div id="hurdleTop"></div>
+    <div id="score">Score: 0</div>
+    <div id="lives">Lives: 2</div>
+  </div>
+
+  <script>
+    const player = document.getElementById("player");
+    const hurdle = document.getElementById("hurdle");
+    const hurdleTop = document.getElementById("hurdleTop");
+    let score = 0;
+    let scoreBottom = false;
+    let lives = 2;
+    const livesDiv = document.getElementById("lives");
+    let cooldown = false;
+
+    function jump() {
+      if (!player.classList.contains("jump")) {
+        player.classList.add("jump");
+        setTimeout(() => {
+          player.classList.remove("jump");
+        }, 600);
+      }
+    }
+
+    function moveLeft() {
+      let left = parseInt(window.getComputedStyle(player).getPropertyValue("left"));
+      if (left > 0) {
+        player.style.left = (left - 20) + "px";
+      }
+    }
+    function moveRight() {
+      let left = parseInt(window.getComputedStyle(player).getPropertyValue("left"));
+      if (left < 550) {
+        player.style.left = (left + 20) + "px";
+      }
+    }
+
+    let isAlive = setInterval(() => {
+
+      const scoreDiv = document.getElementById("score");
+      const playerBottom = parseInt(
+        window.getComputedStyle(player).getPropertyValue("bottom"),
+      ); //Returns an object containing all CSS properties of player.
+      const playerTop = playerBottom + 50;
+      const hurdleLeft = parseInt(
+        window.getComputedStyle(hurdle).getPropertyValue("left"),
+      );
+      const hurdleTopLeft = parseInt(
+        window.getComputedStyle(hurdleTop).getPropertyValue("left")
+      );
+      const playerLeft = parseInt(window.getComputedStyle(player).getPropertyValue("left"));
+
+      if (hurdleLeft < playerLeft && !scoreBottom) {
+        score++;
+        scoreDiv.innerText = "Score: " + score;
+        scoreBottom = true;
+      }
+      if (hurdleLeft > 550) {
+        scoreBottom = false;
+        cooldown = false;
+      }
+      // Detect collision — when hurdle is close to player and player is too low
+      if (!cooldown && hurdleLeft < 100 && hurdleLeft > 50 && playerBottom < 40) {
+        cooldown = true;
+        lives--;
+        livesDiv.innerText = "Lives: " + lives;
+        if (lives > 0) {
+          player.style.bottom = "0px";
+          player.style.left = "50px";
+          //setTimeout(() => { cooldown = false; }, 5000);
+          alert("You lose a life!")
+        } else {
+          alert("💥 Game Over! Refresh the page to restart")
+          clearInterval(isAlive);
+        }
+      }
+      /*if (!cooldown && hurdleTopLeft < 100 && hurdleTopLeft > 50 && playerTop > 210) {
+        cooldown = true;
+        lives--;
+        livesDiv.innerText = "Lives: " + lives;
+        if (lives > 0) {
+          player.style.bottom = "0px";
+          player.style.left = "50px";
+          setTimeout(() => { cooldown = false; }, 1000);
+          alert("You lose a life!")
+        } else {
+          alert("💥 Game Over! Refresh the page to restart")
+          clearInterval(isAlive);
+        }
+      }*/
+    }, 50);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space" || e.code === "ArrowUp") jump();
+      if (e.code === "ArrowLeft") moveLeft();
+      if (e.code === "ArrowRight") moveRight();
+    });
+  </script>
+</body>
+
+</html>
